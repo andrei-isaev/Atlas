@@ -699,6 +699,7 @@ package-option-browser-brave = Brave
 package-option-browser-librewolf = LibreWolf
 package-option-browser-firefox = Firefox
 package-option-browser-chrome = Chrome
+package-option-browser-duckduckgo = DuckDuckGo
 package-choice-defender-description = Microsoft Defender 是 Windows 內建的防毒軟體。只有在您了解風險，並打算使用其他防毒應用程式時，才移除它。無論您選擇哪一項，Atlas 都會關閉「智慧型應用程式控制」、「增強式網路釣魚保護」和「尋找我的裝置」。
 package-choice-mitigations-description = 這些防護（也稱為安全性緩和措施）有助於抵禦 Spectre 和 Meltdown 等處理器漏洞，以及利用應用程式錯誤的攻擊。建議保留 Windows 的預設值。
 package-choice-auto-updates-description = Windows 更新包含安全性修正。您可以讓 Windows 自動安裝更新，或自行安裝。無論選擇哪一種，Atlas 都會讓 Windows 維持在目前的版本，而該版本只會在 Microsoft 終止支援前收到安全性修正。Atlas 也會關閉 Microsoft Store 應用程式的自動更新，因此請在 Microsoft Store 中更新這些應用程式。

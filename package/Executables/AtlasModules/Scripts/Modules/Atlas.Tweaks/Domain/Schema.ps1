@@ -7,7 +7,7 @@ $script:AtlasTweakTopLevelKeys = @(
 
 $script:AtlasKnownOptions = @(
     'auto-updates-default', 'auto-updates-disable',
-    'browser-brave', 'browser-chrome', 'browser-firefox', 'browser-librewolf',
+    'browser-brave', 'browser-chrome', 'browser-duckduckgo', 'browser-firefox', 'browser-librewolf',
     'defender-disable', 'defender-enable',
     'disable-core-isolation', 'disable-hibernation', 'disable-power-saving',
     'install-another-browser', 'install-toolbox', 'install-eclean',

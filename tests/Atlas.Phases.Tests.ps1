@@ -154,6 +154,24 @@ Describe 'Software phase outcome aggregation' {
         $script:userIntegrationState = [pscustomobject]@{ Count = 0 }
     }
 
+    It 'installs DuckDuckGo only through the installing account and propagates helper failures' {
+        $parameters = @{
+            Path = $script:softwarePhasePath
+            Context = [pscustomobject]@{ IsUpgrade = $true; InteractiveUserSid = 'S-1-5-21-1-2-3-1001' }
+            Options = @{ 'install-another-browser' = $true; 'browser-duckduckgo' = $true }
+            ComponentOutcomes = @{}
+            Attempts = $script:softwareAttempts
+            Logs = $script:softwareLogs
+            UserIntegrationState = $script:userIntegrationState
+        }
+        Invoke-AtlasSoftwarePhaseForTest @parameters
+        $script:userIntegrationState.Count | Should -Be 1
+        $script:softwareAttempts.Count | Should -Be 0
+        { Invoke-AtlasSoftwarePhaseForTest @parameters -UserIntegrationExitCode 1 } |
+            Should -Throw '*Software phase failed for components: DuckDuckGo*'
+        $script:softwareLogs[0].Message | Should -Match 'DuckDuckGo integration failed with exit code 1'
+    }
+
     It 'continues after optional app failures on fresh and upgrade installs' -ForEach @(
         @{ IsUpgrade = $false; ThrowFailures = $false }
         @{ IsUpgrade = $false; ThrowFailures = $true }

@@ -1111,7 +1111,7 @@ function Get-AtlasTransitionMachineFact([string]$UserSid, [switch]$MachineOnly) 
         Toolbox = Test-AtlasTransitionToolboxInstalled (Test-AtlasTransitionKey 'SOFTWARE\AtlasOS\Toolbox') `
             (Test-AtlasTransitionPath ([IO.Path]::Combine([Environment]::GetFolderPath('ProgramFiles'), 'Atlas Toolbox\AtlasToolbox.exe')))
         CoreIsolationOff = Test-AtlasTransitionCoreIsolationOff
-        Browsers = @(Get-AtlasTransitionBrowser)
+        Browsers = @(Get-AtlasTransitionBrowser -UserSid $UserSid -MachineOnly:$MachineOnly)
         LanguageHotkey = if ($MachineOnly) { $null } else { Get-AtlasTransitionLanguageHotkey -UserSid $UserSid }
         KeyboardLayouts = if ($MachineOnly) { $null } else { Get-AtlasTransitionKeyboardLayoutCount -UserSid $UserSid }
     }
@@ -1193,7 +1193,7 @@ function Test-AtlasTransitionCoreIsolationOff {
 }
 
 # The browsers Atlas offers that are installed, by option name.
-function Get-AtlasTransitionBrowser {
+function Get-AtlasTransitionBrowser([string]$UserSid, [switch]$MachineOnly) {
     $programFiles = [Environment]::GetFolderPath('ProgramFiles')
     foreach ($browser in @(
             @('browser-brave', 'BraveSoftware\Brave-Browser\Application\brave.exe'),
@@ -1201,6 +1201,15 @@ function Get-AtlasTransitionBrowser {
             @('browser-chrome', 'Google\Chrome\Application\chrome.exe'),
             @('browser-librewolf', 'LibreWolf\librewolf.exe'))) {
         if (Test-AtlasTransitionPath ([IO.Path]::Combine($programFiles, $browser[1]))) { $browser[0] }
+    }
+    # Match Atlas Manager's per-account package read, never another user's app.
+    if ($MachineOnly) { return }
+    $packages = Open-AtlasTransitionUserKey $UserSid 'Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages'
+    if ($null -ne $packages) {
+        try {
+            if ($packages.GetSubKeyNames() -like 'DuckDuckGo.DesktopBrowser_*_ya2fgkz3nks94') { 'browser-duckduckgo' }
+        }
+        finally { $packages.Dispose() }
     }
 }
 
@@ -1293,6 +1302,7 @@ function Get-AtlasTransitionChoiceEvidence($Facts, [string[]]$AtlasPackages = @(
         $named = switch ([string]$name) {
             'Brave' { 'browser-brave' }
             'Firefox' { 'browser-firefox' }
+            'DuckDuckGo' { 'browser-duckduckgo' }
             'Google Chrome' { 'browser-chrome' }
             'LibreWolf' { 'browser-librewolf' }
             default { if ($Legacy -and $null -ne $name -and $installed.Count -eq 1) { $installed[0] } }

@@ -699,6 +699,7 @@ package-option-browser-brave = Brave
 package-option-browser-librewolf = LibreWolf
 package-option-browser-firefox = Firefox
 package-option-browser-chrome = Chrome
+package-option-browser-duckduckgo = DuckDuckGo
 package-choice-defender-description = Microsoft Defender to program antywirusowy wbudowany w Windows. Usuń go tylko wtedy, gdy rozumiesz ryzyko i zamierzasz używać innej aplikacji antywirusowej. Niezależnie od wyboru Atlas wyłącza Inteligentną kontrolę aplikacji, Rozszerzoną ochronę przed wyłudzaniem informacji i funkcję Znajdź moje urządzenie.
 package-choice-mitigations-description = Te zabezpieczenia, nazywane też środkami zaradczymi, pomagają chronić przed lukami w procesorach, takimi jak Spectre i Meltdown, oraz przed atakami wykorzystującymi błędy w aplikacjach. Zalecane jest zachowanie ustawień domyślnych Windows.
 package-choice-auto-updates-description = Aktualizacje Windows zawierają poprawki zabezpieczeń. Windows może instalować je automatycznie albo możesz instalować je samodzielnie. W obu przypadkach Atlas pozostawia Windows w bieżącej wersji, która otrzymuje poprawki zabezpieczeń tylko do czasu, gdy Microsoft zakończy jej obsługę. Atlas wyłącza też automatyczne aktualizacje aplikacji z Microsoft Store, więc aktualizuj je w Microsoft Store.

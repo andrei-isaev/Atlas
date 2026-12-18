@@ -488,13 +488,17 @@ catch {
     Write-Warning "Couldn't read the browser selection. Using default taskbar pins."
 }
 
-$allowedBrowsers = @('Brave', 'Firefox', 'LibreWolf', 'Google Chrome', 'Microsoft Edge')
+$allowedBrowsers = @('Brave', 'Firefox', 'LibreWolf', 'Google Chrome', 'DuckDuckGo', 'Microsoft Edge')
 if (-not [string]::IsNullOrWhiteSpace($browser) -and $browser -notin $allowedBrowsers) {
     Write-Warning "Ignoring unknown browser selection '$browser'."
     $browser = $null
 }
 
-Set-AtlasTaskbarPins -Browser $browser
+# DuckDuckGo registers per account as an MSIX app. Keep the existing pins:
+# it has no machine-wide shortcut for the recorded Taskband layout.
+if ($browser -ne 'DuckDuckGo') {
+    Set-AtlasTaskbarPins -Browser $browser
+}
 if (-not $FromInstall) {
     Set-AtlasFirstLogonPreferences
 }

@@ -461,7 +461,7 @@ fn apply_choices_and_results(model: &mut AppModel, preview: &str) {
         "install-invalid-options" => {
             // The browser picker left without an answer.
             model.options.insert("install-another-browser".into());
-            for browser in ["browser-brave", "browser-librewolf", "browser-firefox", "browser-chrome"] {
+            for browser in crate::services::legacy_choices::BROWSERS {
                 model.options.remove(browser);
             }
             Some(Preflight::InvalidOptions {

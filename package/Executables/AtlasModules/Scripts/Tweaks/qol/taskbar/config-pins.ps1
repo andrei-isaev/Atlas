@@ -7,6 +7,7 @@ if (Test-AtlasOption -Name 'install-another-browser') {
     if (Test-AtlasOption -Name 'browser-brave') { $browser = 'Brave' }
     elseif (Test-AtlasOption -Name 'browser-firefox') { $browser = 'Firefox' }
     elseif (Test-AtlasOption -Name 'browser-chrome') { $browser = 'Google Chrome' }
+    elseif (Test-AtlasOption -Name 'browser-duckduckgo') { $browser = 'DuckDuckGo' }
     elseif (Test-AtlasOption -Name 'browser-librewolf') { $browser = 'LibreWolf' }
 }
 

@@ -2668,6 +2668,15 @@ Describe 'An account''s keyboard settings' {
         [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($script:UsersPath, $false)
     }
 
+    It 'counts DuckDuckGo only for its registered account' {
+        $sid = 'S-1-5-21-111-222-333-1001'
+        $root = 'Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages'
+        Set-TestHiveValue $sid "$root\DuckDuckGo.DesktopBrowser_1.0.0.0_x64__ya2fgkz3nks94" 'Test' 'yes' String
+        @(Get-AtlasTransitionBrowser -UserSid $sid) | Should -Contain 'browser-duckduckgo'
+        @(Get-AtlasTransitionBrowser -UserSid 'S-1-5-21-111-222-333-1002') | Should -Not -Contain 'browser-duckduckgo'
+        @(Get-AtlasTransitionBrowser -MachineOnly) | Should -Not -Contain 'browser-duckduckgo'
+    }
+
     It 'reads Alt+Shift and the layouts from the hive of the account it names' {
         $sid = 'S-1-5-21-111-222-333-1001'
         Set-TestHiveValue $sid 'Keyboard Layout\Toggle' 'Language Hotkey' '3 ' String

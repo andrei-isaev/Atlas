@@ -19,6 +19,7 @@ function Get-AtlasSoftwarePickerItem {
         @{ Text = 'Mozilla Firefox'; Package = 'Mozilla.Firefox' }
         @{ Text = 'Waterfox'; Package = 'Waterfox.Waterfox' }
         @{ Text = 'Brave Browser'; Package = 'Brave.Brave' }
+        @{ Text = 'DuckDuckGo'; Package = 'DuckDuckGo.DesktopBrowser' }
         @{ Text = 'Google Chrome'; Package = 'Google.Chrome' }
         @{ Text = 'LibreWolf'; Package = 'LibreWolf.LibreWolf' }
         @{ Text = 'Tor Browser'; Package = 'TorProject.TorBrowser' }

@@ -44,18 +44,21 @@ if (Test-AtlasOption -Name 'browser-librewolf') {
 if (Test-AtlasOption -Name 'browser-chrome') {
     $requestedComponents.Add('Chrome')
 }
+if (Test-AtlasOption -Name 'browser-duckduckgo') {
+    $requestedComponents.Add('DuckDuckGo')
+}
 
 foreach ($component in $requestedComponents) {
     try {
-        $componentInstalled = [bool](Install-AtlasSoftware -Component $component)
-        if (-not $componentInstalled) {
+        # DuckDuckGo is an MSIX package. Only the installing user runs WinGet.
+        if ($component -cne 'DuckDuckGo' -and -not (Install-AtlasSoftware -Component $component)) {
             throw "The '$component' installer reported an unsuccessful outcome."
         }
 
-        if ($component -ceq 'LibreWolf') {
+        if ($component -in @('LibreWolf', 'DuckDuckGo')) {
             $interactiveUserSid = [string]$context.InteractiveUserSid
             if ([string]::IsNullOrWhiteSpace($interactiveUserSid)) {
-                throw 'LibreWolf user integration requires the install-state user SID.'
+                throw "$component user integration requires the install-state user SID."
             }
 
             $powerShellPath = [IO.Path]::Combine(
@@ -64,17 +67,21 @@ foreach ($component in $requestedComponents) {
                 'v1.0',
                 'powershell.exe'
             )
-            $userIntegration = Join-Path -Path $scriptsRoot `
-                -ChildPath 'Operations\Initialize-AtlasLibreWolfUser.ps1'
+            $helper = if ($component -ceq 'DuckDuckGo') {
+                'Operations\Install-AtlasDuckDuckGo.ps1'
+            } else {
+                'Operations\Initialize-AtlasLibreWolfUser.ps1'
+            }
+            $userIntegration = Join-Path -Path $scriptsRoot -ChildPath $helper
             if (-not (Test-Path -LiteralPath $userIntegration -PathType Leaf)) {
-                throw "The LibreWolf user-integration helper is missing at '$userIntegration'."
+                throw "The $component user-integration helper is missing at '$userIntegration'."
             }
             $arguments = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -ExpectedUserSid "{1}"' -f `
                 $userIntegration,
                 $interactiveUserSid
             $exitCode = Invoke-AtlasAsUser -FilePath $powerShellPath -Arguments $arguments
             if ($exitCode -ne 0) {
-                throw "Exact-user LibreWolf integration failed with exit code $exitCode."
+                throw "Exact-user $component integration failed with exit code $exitCode."
             }
         }
     }

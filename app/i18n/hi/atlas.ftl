@@ -738,6 +738,7 @@ package-option-browser-brave = Brave
 package-option-browser-librewolf = LibreWolf
 package-option-browser-firefox = Firefox
 package-option-browser-chrome = Chrome
+package-option-browser-duckduckgo = DuckDuckGo
 package-choice-defender-description = Microsoft Defender, Windows में पहले से मौजूद एंटीवायरस है। इसे तभी हटाएँ, जब आप इसके जोखिम समझते हों और कोई दूसरा एंटीवायरस ऐप इस्तेमाल करने वाले हों। आप जो भी चुनें, Atlas ये सुविधाएँ बंद कर देता है: स्मार्ट ऐप नियंत्रण, उन्नत फ़िशिंग सुरक्षा और मेरा डिवाइस ढूँढें।
 package-choice-mitigations-description = ये सुरक्षा उपाय, जिन्हें सुरक्षा मिटिगेशन भी कहा जाता है, Spectre और Meltdown जैसी प्रोसेसर की ख़ामियों से और ऐप्स के बग का फ़ायदा उठाने वाले हमलों से बचाने में मदद करते हैं। Windows की डिफ़ॉल्ट सेटिंग्स बनाए रखने का सुझाव दिया जाता है।
 package-choice-auto-updates-description = Windows अपडेट में सुरक्षा सुधार शामिल होते हैं। आप चाहें तो Windows उन्हें अपने-आप इंस्टॉल कर सकता है, या आप उन्हें ख़ुद इंस्टॉल कर सकते हैं। दोनों ही स्थितियों में Atlas, Windows को उसके मौजूदा संस्करण पर बनाए रखता है, जिसे सुरक्षा सुधार तभी तक मिलते हैं, जब तक Microsoft उसका समर्थन बंद नहीं कर देता। Atlas, Microsoft Store ऐप्स के अपने-आप होने वाले अपडेट भी बंद कर देता है, इसलिए उन्हें Microsoft Store में अपडेट करें।

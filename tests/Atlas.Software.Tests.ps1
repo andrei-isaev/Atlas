@@ -498,6 +498,14 @@ Describe 'Assert-AtlasFileSignature' {
 }
 
 Describe 'Get-AtlasSoftwarePickerItem' {
+    It 'offers DuckDuckGo once from the WinGet community source' {
+        $items = InModuleScope Atlas.Software { Get-AtlasSoftwarePickerItem }
+        $browser = @($items | Where-Object { $_.Text -eq 'DuckDuckGo' })
+        $browser.Count | Should -Be 1
+        $browser[0].Package | Should -BeExactly 'DuckDuckGo.DesktopBrowser'
+        $browser[0].Source | Should -BeExactly 'winget'
+    }
+
     It 'offers <Offered> on build <Build>' -TestCases @(
         @{ Build = 22631; Offered = 'StartIsBack.StartAllBack'; Hidden = 'StartIsBack.StartIsBack' }
         @{ Build = 19045; Offered = 'StartIsBack.StartIsBack'; Hidden = 'StartIsBack.StartAllBack' }

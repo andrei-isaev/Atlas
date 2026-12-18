@@ -708,6 +708,7 @@ package-option-browser-brave = Brave
 package-option-browser-librewolf = LibreWolf
 package-option-browser-firefox = Firefox
 package-option-browser-chrome = Chrome
+package-option-browser-duckduckgo = DuckDuckGo
 package-choice-defender-description = Microsoft Defender adalah antivirus bawaan Windows. Hapus hanya jika Anda memahami risikonya dan berencana menggunakan aplikasi antivirus lain. Apa pun pilihan Anda, Atlas menonaktifkan Kontrol Aplikasi Pintar, Perlindungan pengelabuan, dan Temukan perangkat saya.
 package-choice-mitigations-description = Perlindungan ini, yang juga disebut mitigasi keamanan, membantu melindungi dari celah keamanan prosesor, seperti Spectre dan Meltdown, serta dari serangan yang memanfaatkan bug dalam aplikasi. Sebaiknya pertahankan pengaturan bawaan Windows.
 package-choice-auto-updates-description = Pembaruan Windows mencakup perbaikan keamanan. Anda dapat membiarkan Windows menginstalnya secara otomatis atau menginstalnya sendiri. Apa pun pilihan Anda, Atlas mempertahankan Windows pada versinya saat ini, yang menerima perbaikan keamanan hanya sampai Microsoft mengakhiri dukungan untuk versi tersebut. Atlas juga menonaktifkan pembaruan otomatis untuk aplikasi Microsoft Store, jadi perbarui aplikasi tersebut di Microsoft Store.

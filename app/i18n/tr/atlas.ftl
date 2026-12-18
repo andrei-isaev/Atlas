@@ -702,6 +702,7 @@ package-option-browser-brave = Brave
 package-option-browser-librewolf = LibreWolf
 package-option-browser-firefox = Firefox
 package-option-browser-chrome = Chrome
+package-option-browser-duckduckgo = DuckDuckGo
 package-choice-defender-description = Microsoft Defender, Windows'un yerleşik virüsten koruma yazılımıdır. Yalnızca riskleri anlıyorsanız ve başka bir virüsten koruma uygulaması kullanacaksanız kaldırın. Hangisini seçerseniz seçin, Atlas şunları kapatır: Akıllı Uygulama Denetimi, Gelişmiş Kimlik Avı Koruması ve Cihazımı bul.
 package-choice-mitigations-description = Güvenlik risk azaltmaları olarak da bilinen bu korumalar, Spectre ve Meltdown gibi işlemci açıklarına ve uygulamalardaki hatalardan yararlanan saldırılara karşı korunmaya yardımcı olur. Windows varsayılanlarını tutmanız önerilir.
 package-choice-auto-updates-description = Windows güncelleştirmeleri güvenlik düzeltmeleri içerir. Bunları Windows'un otomatik olarak yüklemesini seçebilir veya kendiniz yükleyebilirsiniz. Her iki durumda da Atlas, Windows'u mevcut sürümünde tutar. Bu sürüm, yalnızca Microsoft desteğini sonlandırana kadar güvenlik düzeltmeleri alır. Atlas ayrıca Microsoft Store uygulamalarının otomatik güncelleştirmelerini kapatır; bu yüzden bu uygulamaları Microsoft Store'dan güncelleştirin.

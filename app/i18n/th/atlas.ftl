@@ -694,6 +694,7 @@ package-option-browser-brave = Brave
 package-option-browser-librewolf = LibreWolf
 package-option-browser-firefox = Firefox
 package-option-browser-chrome = Chrome
+package-option-browser-duckduckgo = DuckDuckGo
 package-choice-defender-description = Microsoft Defender คือโปรแกรมป้องกันไวรัสที่มาพร้อมกับ Windows ให้นำออกเฉพาะเมื่อคุณเข้าใจความเสี่ยงและวางแผนจะใช้แอปป้องกันไวรัสอื่น ไม่ว่าคุณจะเลือกแบบใด Atlas จะปิด การควบคุมแอปแบบอัจฉริยะ การป้องกันฟิชชิ่งขั้นสูง และ ค้นหาอุปกรณ์ของฉัน
 package-choice-mitigations-description = การป้องกันเหล่านี้ หรือที่เรียกว่ามาตรการลดความเสี่ยงด้านความปลอดภัย ช่วยรับมือกับข้อบกพร่องของตัวประมวลผล เช่น Spectre และ Meltdown รวมถึงการโจมตีที่อาศัยบั๊กในแอป แนะนำให้ใช้ค่าเริ่มต้นของ Windows
 package-choice-auto-updates-description = การอัปเดต Windows มีการแก้ไขด้านความปลอดภัยรวมอยู่ด้วย คุณจะให้ Windows ติดตั้งการอัปเดตโดยอัตโนมัติหรือติดตั้งเองก็ได้ ไม่ว่าจะเลือกแบบใด Atlas จะคง Windows ไว้ที่เวอร์ชันปัจจุบัน ซึ่งจะได้รับการแก้ไขด้านความปลอดภัยจนกว่า Microsoft จะสิ้นสุดการสนับสนุนเวอร์ชันนั้นเท่านั้น นอกจากนี้ Atlas ยังปิดการอัปเดตอัตโนมัติสำหรับแอปจาก Microsoft Store ด้วย จึงควรอัปเดตแอปเหล่านั้นใน Microsoft Store

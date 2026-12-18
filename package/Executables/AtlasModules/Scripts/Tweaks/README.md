@@ -110,7 +110,7 @@ The machine pass applies the action keys in this order: `Registry`, `Services`, 
 
 ### Options
 
-`Option` takes one of these values: `auto-updates-default`, `auto-updates-disable`, `browser-brave`, `browser-chrome`, `browser-firefox`, `browser-librewolf`, `defender-disable`, `defender-enable`, `disable-core-isolation`, `disable-hibernation`, `disable-power-saving`, `install-another-browser`, `install-toolbox`, `install-eclean`, `keyboard-shortcuts`, `keyboard-selector`, `keyboard-single`, `mitigations-default`, `mitigations-disable`, `remove-snipping-tool` or `uninstall-edge`.
+`Option` takes one of these values: `auto-updates-default`, `auto-updates-disable`, `browser-brave`, `browser-chrome`, `browser-duckduckgo`, `browser-firefox`, `browser-librewolf`, `defender-disable`, `defender-enable`, `disable-core-isolation`, `disable-hibernation`, `disable-power-saving`, `install-another-browser`, `install-toolbox`, `install-eclean`, `keyboard-shortcuts`, `keyboard-selector`, `keyboard-single`, `mitigations-default`, `mitigations-disable`, `remove-snipping-tool` or `uninstall-edge`.
 A cleared check box or a default answer has no tweak of its own.
 When an update chooses again, the Choices step applies it and undoes Atlas's earlier Disable where Atlas recorded one; see [Choose again](../../../../../docs/upgrading.md#choose-again).
 

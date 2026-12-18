@@ -219,6 +219,7 @@ fn evidence(facts: &Facts, base: &[String], legacy: bool) -> Vec<(Group, Vec<&'s
     let named = match facts.browser.as_deref() {
         Some("Brave") => Some("browser-brave"),
         Some("Firefox") => Some("browser-firefox"),
+        Some("DuckDuckGo") => Some("browser-duckduckgo"),
         Some("Google Chrome") => Some("browser-chrome"),
         Some("LibreWolf") => Some("browser-librewolf"),
         Some(_) if legacy && installed.len() == 1 => {
@@ -265,7 +266,8 @@ fn evidence(facts: &Facts, base: &[String], legacy: bool) -> Vec<(Group, Vec<&'s
 }
 
 /// The browsers Atlas offers, by option name.
-const BROWSERS: [&str; 4] = ["browser-brave", "browser-firefox", "browser-chrome", "browser-librewolf"];
+pub(crate) const BROWSERS: [&str; 5] =
+    ["browser-brave", "browser-firefox", "browser-chrome", "browser-librewolf", "browser-duckduckgo"];
 
 /// The install options `facts` show on their own, which for an Atlas without
 /// a state document are its choices.
@@ -378,7 +380,7 @@ pub fn read() -> Facts {
     // The installing user's apps: an unelevated read can't list every user's.
     // Windows lists a package here while it is registered to this account, so
     // one left only staged or registered to another account isn't counted.
-    let appx = subkeys(
+    let appx: Vec<String> = subkeys(
         CURRENT_USER,
         r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages",
     )
@@ -411,7 +413,7 @@ pub fn read() -> Facts {
         .open(r"Keyboard Layout\Preload")
         .and_then(|key| key.values().map(Iterator::count))
         .unwrap_or_default();
-    let browsers = [
+    let mut browsers: Vec<String> = [
         ("browser-brave", r"BraveSoftware\Brave-Browser\Application\brave.exe"),
         ("browser-firefox", r"Mozilla Firefox\firefox.exe"),
         ("browser-chrome", r"Google\Chrome\Application\chrome.exe"),
@@ -421,6 +423,9 @@ pub fn read() -> Facts {
     .filter(|(_, path)| exists(&program_files.join(path)))
     .map(|(option, _)| option.to_owned())
     .collect();
+    if appx.iter().any(|family| family.eq_ignore_ascii_case("DuckDuckGo.DesktopBrowser_ya2fgkz3nks94")) {
+        browsers.push("browser-duckduckgo".into());
+    }
     Facts {
         packages,
         toggles,
@@ -535,6 +540,18 @@ fn core_isolation_off(vbs: Option<u32>, memory_integrity: Option<u32>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn duckduckgo_requires_a_registration_for_this_account() {
+        let mut facts = Facts {
+            browser: Some("DuckDuckGo".into()),
+            browsers: Some(vec!["browser-duckduckgo".into()]),
+            ..Facts::default()
+        };
+        assert!(observed_options(&facts).contains(&"browser-duckduckgo".to_owned()));
+        facts.browsers = Some(vec![]);
+        assert!(!observed_options(&facts).contains(&"browser-duckduckgo".to_owned()));
+    }
 
     #[test]
     fn an_active_atlas_plan_survives_a_stale_power_saving_record() {
