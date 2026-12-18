@@ -389,6 +389,7 @@ The installing user's setup sets Start and taskbar pins (`Atlas.Shell\Domain\Sta
 - Windows has no stable taskbar layout API, so the taskbar's binary values are a deliberate workaround, kept to the supported builds and tested again when they change.
 - Every write is checked, and a value that can't be applied fails the user-setup checkpoint.
 - A missing chosen browser falls back to Edge, then to File Explorer alone, and temporary shortcut staging is always removed.
+  DuckDuckGo uses the same fallback because its per-account installation has no machine-wide shortcut. Edge needs both its registration and its executable for this fallback.
 - The File Explorer pin carries the `Microsoft.Windows.Explorer` AppUserModelID, and File Explorer refreshes after the pin database is committed, so open windows group under it.
   Setup also creates the `Atlas.lnk` desktop shortcut.
 - For later accounts, the two-stage RunOnce setup removes its retry before it refreshes File Explorer, so the new shell can't start a second setup.

@@ -494,11 +494,7 @@ if (-not [string]::IsNullOrWhiteSpace($browser) -and $browser -notin $allowedBro
     $browser = $null
 }
 
-# DuckDuckGo registers per account as an MSIX app. Keep the existing pins:
-# it has no machine-wide shortcut for the recorded Taskband layout.
-if ($browser -ne 'DuckDuckGo') {
-    Set-AtlasTaskbarPins -Browser $browser
-}
+Set-AtlasTaskbarPins -Browser $browser
 if (-not $FromInstall) {
     Set-AtlasFirstLogonPreferences
 }

@@ -268,7 +268,10 @@ When a release changes the code behind one of these areas, also check it:
   Runtime binaries alone don't prove WebView2 is present.
 - **DuckDuckGo:** With App Installer available, choose DuckDuckGo and check that WinGet registers
   `DuckDuckGo.DesktopBrowser_ya2fgkz3nks94` for the installing account. Launch it from Start.
-  Keep the current default browser and taskbar pins. Reapply and check for a single registration.
+  Check that the default browser is unchanged. With Edge installed, check for Edge and File Explorer
+  pins. With Edge removed, check for File Explorer alone and load a page in DuckDuckGo after a restart.
+  On a PC that first installed Brave, choose DuckDuckGo, then reapply keeping choices. Check that
+  DuckDuckGo stays selected and registered once.
   Without WinGet, check that the software phase reports a failure. Also test the Install Software picker.
 - **OneDrive:** Cleanup unregisters OneDrive during the install, then removes its files in one attempt after the restart, through a temporary HKCU Run entry (see `Scripts\Operations\Remove-OneDriveCurrentUserData.ps1`).
   Keep the installing user's transcripts from before and after the restart.

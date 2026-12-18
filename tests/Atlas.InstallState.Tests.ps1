@@ -667,7 +667,8 @@ Describe 'Atlas.InstallState choices taken from the PC' {
             $facts = [ordered]@{
                 State = $null; LegacyVersions = @(); Toggles = @(); Browser = $null; AtlasModules = $true
                 Edge = $null; OneDrive = $false; Defender = $null; DefenderPackage = $null; Appx = @()
-                Toolbox = $null; CoreIsolationOff = $null; Browsers = $null; LanguageHotkey = $null; KeyboardLayouts = $null
+                Toolbox = $null; CoreIsolationOff = $null; Browsers = $null; UserPackagesRead = $null
+                LanguageHotkey = $null; KeyboardLayouts = $null
             }
             foreach ($name in $Set.Keys) { $facts[$name] = $Set[$name] }
             return [pscustomobject]$facts
@@ -709,6 +710,13 @@ Describe 'Atlas.InstallState choices taken from the PC' {
             $script:Facts = New-TestFact $script:DriftedFacts
             Mock Get-AtlasTransitionMachineFact -ModuleName Atlas.InstallState { $script:Facts }
             Mock Get-AtlasInstalledAtlasPackage -ModuleName Atlas.InstallState { $script:NoDefenderPackage }
+        }
+
+        It 'keeps DuckDuckGo when Capture sees only the earlier Brave installation' {
+            $script:Facts = New-TestFact @{ UserPackagesRead = $false; Browser = 'Brave'; Browsers = @('browser-brave') }
+            $requested = @('install-another-browser', 'browser-duckduckgo')
+            $kept = Resolve-AtlasKeptOption -Requested $requested
+            @($kept.Options | Where-Object { $_ -like '*browser*' }) | Should -Be $requested
         }
 
         It 'keeps what the PC shows, from machine evidence only, and says why for each choice' {
@@ -792,6 +800,37 @@ Describe 'Atlas.InstallState choices taken from the PC' {
             $result.Changes[0].Reason | Should -BeExactly $Reason
         }
 
+        It 'keeps DuckDuckGo when only machine facts can be read after install' {
+            Mock Get-AtlasTransitionMachineFact -ModuleName Atlas.InstallState { throw 'hive unloaded' } -ParameterFilter { -not $MachineOnly }
+            Mock Get-AtlasTransitionMachineFact -ModuleName Atlas.InstallState {
+                New-TestFact @{ UserPackagesRead = $false; Browser = 'DuckDuckGo'; Browsers = @() }
+            } -ParameterFilter { $MachineOnly }
+            $script:State.options = @('install-another-browser', 'browser-duckduckgo')
+            $recorded = Get-AtlasRecordedOption -State $script:State
+            @($recorded.Options | Where-Object { $_ -like '*browser*' }) | Should -Be $script:State.options
+            @($recorded.NotApplied) | Should -Not -Contain 'browser-duckduckgo'
+        }
+
+        It 'ignores the running account when no installing account is bound for DuckDuckGo' {
+            $script:Facts = New-TestFact @{ UserPackagesRead = $true; Browser = 'Brave'; Browsers = @('browser-brave') }
+            $script:State.userSid = $null
+            $script:State.options = @('install-another-browser', 'browser-duckduckgo')
+            $recorded = Get-AtlasRecordedOption -State $script:State
+            @($recorded.Options | Where-Object { $_ -like '*browser*' }) | Should -Be $script:State.options
+        }
+
+        It 'keeps DuckDuckGo and warns when the user hive is unavailable and Brave is still installed' {
+            $script:Facts = New-TestFact @{
+                UserPackagesRead = $false; Browser = 'Brave'; Browsers = @('browser-brave')
+                Appx = @('Microsoft.ScreenSketch_8wekyb3d8bbwe')
+            }
+            $script:State.options = @('install-another-browser', 'browser-duckduckgo')
+            $recorded = Get-AtlasRecordedOption -State $script:State
+            @($recorded.Options | Where-Object { $_ -like '*browser*' }) | Should -Be $script:State.options
+            @($recorded.NotApplied) | Should -Not -Contain 'browser-duckduckgo'
+            $recorded.Warnings | Should -Match 'DuckDuckGo'
+        }
+
         It 'records the request for the keyboard and Snipping Tool, with a warning, when the user''s reading fails' {
             Mock Get-AtlasTransitionMachineFact -ModuleName Atlas.InstallState { throw 'hive unloaded' } -ParameterFilter { -not $MachineOnly }
             Mock Get-AtlasTransitionMachineFact -ModuleName Atlas.InstallState { New-TestFact @{ DefenderPackage = 'Installed' } } -ParameterFilter { $MachineOnly }
@@ -852,6 +891,9 @@ Describe 'Atlas.InstallState choices taken from the PC' {
             }
             @{ Case = 'a first installation couldn''t install the browser'; Mode = 'Fresh'; Choices = 'Keep'
                 Requested = @('defender-enable', 'install-another-browser', 'browser-brave'); Shows = @{ Browsers = @() }; NotApplied = @('browser-brave', 'install-another-browser')
+            }
+            @{ Case = 'DuckDuckGo is missing from a successful user read'; Mode = 'Fresh'; Choices = 'Keep'
+                Requested = @('defender-enable', 'install-another-browser', 'browser-duckduckgo'); Shows = @{ UserPackagesRead = $true; Browsers = @() }; NotApplied = @('browser-duckduckgo', 'install-another-browser')
             }
         ) {
             param($Case, $Mode, $Choices, $Requested, $Shows, $NotApplied)

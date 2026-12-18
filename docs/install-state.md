@@ -99,6 +99,7 @@ It reads the apps installed for every account in Windows's profile list, includi
 
 - An app that's only staged, waiting for Windows to finish removing it, or registered only to SYSTEM or a deleted account doesn't count, because nobody can open it.
 - A Toolbox or browser that isn't installed afterwards is left out.
+  DuckDuckGo is registered per account. Capture keeps a requested DuckDuckGo choice. If Atlas can't read the installing user's package registrations at completion, it keeps the choice and logs a warning.
 - A Defender package that Windows installs or removes at the restart this install asks for already counts.
 - A reading that fails leaves the request for the choices it covers, with a warning.
 

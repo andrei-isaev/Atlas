@@ -1418,11 +1418,12 @@ function Get-AtlasRecordedOption {
     try {
         $packages = @(Get-AtlasInstalledAtlasPackage)
         $facts = Get-AtlasTransitionMachineFact -UserSid $userSid
-        # Without an installing user, this process's own keyboard settings are
-        # nobody's choice.
+        # Without an installing user, this process's keyboard settings and
+        # package registrations say nothing about the installing account.
         if (-not $userSid) {
             $facts.LanguageHotkey = $null
             $facts.KeyboardLayouts = $null
+            $facts.UserPackagesRead = $false
         }
         # Windows always has apps, so an empty list means they couldn't be listed.
         if (@($facts.Appx).Count -eq 0) {
@@ -1447,6 +1448,9 @@ function Get-AtlasRecordedOption {
                 Warnings   = @("Couldn't read what this PC shows, so the requested choices are recorded: $($_.Exception.Message)")
             }
         }
+    }
+    if ($requested -contains 'browser-duckduckgo' -and $false -eq (Get-AtlasTransitionFactValue $facts 'UserPackagesRead')) {
+        $warnings += "Couldn't check the installing user's packages, so the requested DuckDuckGo choice is recorded."
     }
     $options = @(Merge-AtlasObservedOption $requested $facts $packages -AfterInstall)
     $changes = @(Get-AtlasObservedOptionChange -Requested $requested -Options $options -Facts $facts -AtlasPackages $packages)

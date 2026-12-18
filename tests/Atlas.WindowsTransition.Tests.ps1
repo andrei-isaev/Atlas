@@ -2677,6 +2677,18 @@ Describe 'An account''s keyboard settings' {
         @(Get-AtlasTransitionBrowser -MachineOnly) | Should -Not -Contain 'browser-duckduckgo'
     }
 
+    It 'distinguishes an unavailable hive from an account without DuckDuckGo' {
+        $sid = 'S-1-5-21-111-222-333-1001'
+        $root = 'Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages'
+        $read = $true
+        @(Get-AtlasTransitionBrowser -UserSid $sid -UserPackagesRead ([ref]$read)) | Should -Not -Contain 'browser-duckduckgo'
+        $read | Should -BeFalse
+
+        Set-TestHiveValue $sid $root 'Test' 'yes' String
+        @(Get-AtlasTransitionBrowser -UserSid $sid -UserPackagesRead ([ref]$read)) | Should -Not -Contain 'browser-duckduckgo'
+        $read | Should -BeTrue
+    }
+
     It 'reads Alt+Shift and the layouts from the hive of the account it names' {
         $sid = 'S-1-5-21-111-222-333-1001'
         Set-TestHiveValue $sid 'Keyboard Layout\Toggle' 'Language Hotkey' '3 ' String
@@ -2737,6 +2749,7 @@ Describe 'What the machine facts read' {
     It 'reads neither the apps nor a user''s keyboard settings with -MachineOnly' {
         Set-Fake 'SOFTWARE\AtlasOS\Services\KeyboardShortcuts' state DWord 0
         $facts = Get-AtlasTransitionMachineFact -MachineOnly
+        $facts.UserPackagesRead | Should -BeFalse
         @($facts.Appx) | Should -BeNullOrEmpty
         $facts.LanguageHotkey | Should -BeNullOrEmpty
         $facts.KeyboardLayouts | Should -BeNullOrEmpty

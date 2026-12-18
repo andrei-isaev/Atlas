@@ -613,6 +613,33 @@ Describe 'Set-AtlasTaskbarPins' {
         Should -Invoke Stop-Process -ModuleName Atlas.Shell -Times 0
     }
 
+    It 'uses the standard taskbar layout for DuckDuckGo with Edge <Case>' -TestCases @(
+        @{ Case = 'installed'; Registered = $true; Executable = $true }
+        @{ Case = 'removed'; Registered = $false; Executable = $false }
+        @{ Case = 'removed but files left behind'; Registered = $false; Executable = $true }
+        @{ Case = 'registered but files missing'; Registered = $true; Executable = $false }
+    ) {
+        param($Case, $Registered, $Executable)
+        $script:edgeRegistered = $Registered
+        $script:edgePresent = $Executable
+        Mock Test-Path -ModuleName Atlas.Shell { $script:edgeRegistered } -ParameterFilter {
+            $LiteralPath -eq 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe'
+        }
+        Mock Test-AtlasTaskbarExecutable -ModuleName Atlas.Shell { $script:edgePresent -and $Path -like '*\msedge.exe' }
+        Set-AtlasTaskbarPins -Browser 'DuckDuckGo'
+        $hasEdge = $Registered -and $Executable
+        $expected = @('File Explorer.lnk')
+        if ($hasEdge) { $expected += 'Microsoft Edge.lnk' }
+        @(Get-ChildItem -LiteralPath $script:taskBarFolder -Name | Sort-Object) | Should -Be $expected
+        $table = InModuleScope Atlas.Shell { Get-AtlasTaskbarShortcutTable }
+        $layout = if ($hasEdge) { 'Microsoft Edge' } else { 'File Explorer' }
+        ConvertTo-TestHexString -Bytes (Get-TestRegistryValue -Path "$script:testRoot\Taskband" -Name Favorites) |
+            Should -Be $table[$layout].RegFavorites
+        Should -Invoke Write-AtlasLog -ModuleName Atlas.Shell -Times 0 -ParameterFilter {
+            $Level -eq 'Warning' -and $Message -match 'DuckDuckGo'
+        }
+    }
+
     It 'falls back to Microsoft Edge and then to File Explorer alone' {
         Mock Test-AtlasTaskbarExecutable -ModuleName Atlas.Shell { $Path -like '*\msedge.exe' }
         Set-AtlasTaskbarPins -Browser 'Firefox'

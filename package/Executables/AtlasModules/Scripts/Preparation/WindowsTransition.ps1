@@ -1090,13 +1090,15 @@ function Test-AtlasTransitionOneDrive {
 # What this PC shows of its Atlas install. -UserSid names the account whose
 # keyboard settings count; without it they are those of the account running
 # this, which for preparation is the signed-in user. -MachineOnly leaves out what
-# an install's Capture can't read: the keyboard settings, before it knows its
-# user, and the app list, in the time it has. The keyboard facts are then null
+# an install's Capture can't read: keyboard settings and per-user browsers
+# before it knows its user, and the app list in the time it has. The keyboard facts are then null
 # and the app list empty, which both read as not read, not as nothing there.
 function Get-AtlasTransitionMachineFact([string]$UserSid, [switch]$MachineOnly) {
     $windows = [Environment]::GetFolderPath('Windows')
     $x86 = [Environment]::GetFolderPath('ProgramFilesX86')
     $browser = Get-AtlasTransitionValue 'SOFTWARE\AtlasOS\SetupOptions' 'browser'
+    $userPackagesRead = $false
+    $browsers = @(Get-AtlasTransitionBrowser -UserSid $UserSid -MachineOnly:$MachineOnly -UserPackagesRead ([ref]$userPackagesRead))
     return [pscustomobject]@{
         State = Get-AtlasTransitionStateDocument
         LegacyVersions = @(Get-AtlasTransitionLegacyVersion | Sort-Object -Unique)
@@ -1111,7 +1113,8 @@ function Get-AtlasTransitionMachineFact([string]$UserSid, [switch]$MachineOnly) 
         Toolbox = Test-AtlasTransitionToolboxInstalled (Test-AtlasTransitionKey 'SOFTWARE\AtlasOS\Toolbox') `
             (Test-AtlasTransitionPath ([IO.Path]::Combine([Environment]::GetFolderPath('ProgramFiles'), 'Atlas Toolbox\AtlasToolbox.exe')))
         CoreIsolationOff = Test-AtlasTransitionCoreIsolationOff
-        Browsers = @(Get-AtlasTransitionBrowser -UserSid $UserSid -MachineOnly:$MachineOnly)
+        UserPackagesRead = $userPackagesRead
+        Browsers = $browsers
         LanguageHotkey = if ($MachineOnly) { $null } else { Get-AtlasTransitionLanguageHotkey -UserSid $UserSid }
         KeyboardLayouts = if ($MachineOnly) { $null } else { Get-AtlasTransitionKeyboardLayoutCount -UserSid $UserSid }
     }
@@ -1193,7 +1196,8 @@ function Test-AtlasTransitionCoreIsolationOff {
 }
 
 # The browsers Atlas offers that are installed, by option name.
-function Get-AtlasTransitionBrowser([string]$UserSid, [switch]$MachineOnly) {
+function Get-AtlasTransitionBrowser([string]$UserSid, [switch]$MachineOnly, [ref]$UserPackagesRead) {
+    if ($null -ne $UserPackagesRead) { $UserPackagesRead.Value = $false }
     $programFiles = [Environment]::GetFolderPath('ProgramFiles')
     foreach ($browser in @(
             @('browser-brave', 'BraveSoftware\Brave-Browser\Application\brave.exe'),
@@ -1205,12 +1209,15 @@ function Get-AtlasTransitionBrowser([string]$UserSid, [switch]$MachineOnly) {
     # Match Atlas Manager's per-account package read, never another user's app.
     if ($MachineOnly) { return }
     $packages = Open-AtlasTransitionUserKey $UserSid 'Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages'
-    if ($null -ne $packages) {
-        try {
-            if ($packages.GetSubKeyNames() -like 'DuckDuckGo.DesktopBrowser_*_ya2fgkz3nks94') { 'browser-duckduckgo' }
-        }
-        finally { $packages.Dispose() }
+    # A hive that unloaded since sign-in returns no key. Only a successful
+    # enumeration can establish that this account no longer has the browser.
+    if ($null -eq $packages) { return }
+    try {
+        $names = $packages.GetSubKeyNames()
+        if ($null -ne $UserPackagesRead) { $UserPackagesRead.Value = $true }
+        if ($names -like 'DuckDuckGo.DesktopBrowser_*_ya2fgkz3nks94') { 'browser-duckduckgo' }
     }
+    finally { $packages.Dispose() }
 }
 
 # Whether a fact was read. A reader that failed, or one an install's Capture
@@ -1309,8 +1316,13 @@ function Get-AtlasTransitionChoiceEvidence($Facts, [string[]]$AtlasPackages = @(
         }
         if ($named -and (-not (Test-AtlasTransitionFactRead $Facts 'Browsers') -or $installed -contains $named)) { $named }
     }
-    if ($browser) { & $shows 'browser' @('install-another-browser', $browser) }
-    elseif ($AfterInstall -and (Test-AtlasTransitionFactRead $Facts 'Browsers')) { & $shows 'browser' @() }
+    # Capture, a missing hive and the fallback after install can't see per-user registrations.
+    # Leave the requested choice alone, even if the taskbar still names an older browser.
+    $unverified = $chosen -contains 'browser-duckduckgo' -and $false -eq (Get-AtlasTransitionFactValue $Facts 'UserPackagesRead')
+    if (-not $unverified) {
+        if ($browser) { & $shows 'browser' @('install-another-browser', $browser) }
+        elseif ($AfterInstall -and (Test-AtlasTransitionFactRead $Facts 'Browsers')) { & $shows 'browser' @() }
+    }
 
     # A KeyboardShortcuts record says whether the shortcuts are on. Without one,
     # Alt+Shift does: Atlas 0.5.0 turned it and Ctrl+Shift off for every user (3),

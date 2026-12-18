@@ -88,7 +88,14 @@ function Resolve-AtlasTaskbarBrowser {
         [string]$ExplorerName
     )
 
-    if (-not [string]::IsNullOrWhiteSpace($RequestedBrowser)) {
+    # DuckDuckGo is a per-user MSIX without a machine-wide shortcut. Fall back
+    # to Edge only while registered: Remove-Edge can leave its executable behind.
+    if ($RequestedBrowser -eq 'DuckDuckGo') {
+        if (-not (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe')) {
+            return $ExplorerName
+        }
+    }
+    elseif (-not [string]::IsNullOrWhiteSpace($RequestedBrowser)) {
         if (-not $ShortcutTable.ContainsKey($RequestedBrowser)) {
             Write-AtlasLog -Level Warning -Message "Browser '$RequestedBrowser' is not a supported taskbar pin; using the fallback."
         }

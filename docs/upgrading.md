@@ -65,7 +65,7 @@ Atlas Manager reads each choice from what your PC shows:
 | Remove Microsoft Edge | Whether Edge is installed |
 | Remove Snipping Tool | Whether Snipping Tool is installed |
 | Install Atlas Toolbox | The Toolbox installer's record under `HKLM\SOFTWARE\AtlasOS\Toolbox`, and the Toolbox program |
-| Browser | The browsers Atlas offers that are installed, and the browser recorded under `HKLM\SOFTWARE\AtlasOS\SetupOptions` while it's installed |
+| Browser | The installed browsers Atlas offers, including DuckDuckGo for the signed-in account, and the browser recorded under `HKLM\SOFTWARE\AtlasOS\SetupOptions` while it's installed |
 | Keyboard languages | Your Alt+Shift setting and keyboard layouts |
 
 The Toolbox counts as installed only when both its record and its program are there, because Toolbox 0.1.x leaves the record behind when you uninstall it.
